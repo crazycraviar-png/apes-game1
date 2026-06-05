@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APES Review Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --green-text: #085041;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --red-text: #791F1F;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --amber-text: #633806;
+    --teal-light: #E1F5EE;
+    --teal-text: #0F6E56;
+    --coral-light: #FAECE7;
+    --coral-text: #993C1D;
+    --purple-light: #EEEDFE;
+    --purple-text: #534AB7;
+    --blue-light: #E6F1FB;
+    --blue-text: #185FA5;
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-secondary: #5a5a56;
+    --text-hint: #9a9a94;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .global-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .global-stats span { font-weight: 500; color: var(--text); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Home */
+  .home-header { margin-bottom: 1.75rem; }
+  .home-header h1 { font-size: 26px; font-weight: 600; line-height: 1.2; margin-bottom: 6px; }
+  .home-header p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  .cat-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .cat-card:active { transform: scale(0.98); }
+
+  .cat-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .cat-name { font-size: 14px; font-weight: 500; color: var(--text); display: block; margin-bottom: 3px; }
+  .cat-count { font-size: 12px; color: var(--text-hint); }
+
+  .home-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+
+  .overall-card {
+    display: flex;
+    gap: 20px;
+  }
+
+  .overall-stat { text-align: center; }
+  .overall-stat .val { font-size: 22px; font-weight: 600; color: var(--text); }
+  .overall-stat .lbl { font-size: 11px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Quiz */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .back-btn {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: none;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.1s;
+  }
+
+  .back-btn:hover { background: rgba(0,0,0,0.04); }
+
+  .q-counter { font-size: 13px; color: var(--text-secondary); font-family: 'DM Mono', monospace; }
+
+  .progress-track {
+    height: 4px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .streak-row { min-height: 28px; margin-bottom: 0.75rem; }
+
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--amber-light);
+    color: var(--amber-text);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .category-tag {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--green);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+
+  .choice-btn {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    transition: background 0.1s, border-color 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .choice-btn .letter {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-hint);
+    min-width: 16px;
+  }
+
+  .choice-btn:hover:not(:disabled) { background: rgba(0,0,0,0.04); border-color: var(--border-strong); }
+  .choice-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green-text); }
+  .choice-btn.correct .letter { color: var(--green-dark); }
+  .choice-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red-text); }
+  .choice-btn.wrong .letter { color: var(--red-text); }
+  .choice-btn:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--green);
+    background: var(--green-light);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .explanation.wrong { border-left-color: var(--red); background: var(--red-light); }
+
+  .quiz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+  }
+
+  .live-score { font-size: 13px; color: var(--text-hint); font-family: 'DM Mono', monospace; }
+
+  .btn-primary {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.3rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    font-family: inherit;
+    font-size: 14px;
+    background: none;
+    color: var(--text);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.3rem;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .btn-secondary:hover { background: rgba(0,0,0,0.04); }
+
+  /* Results */
+  .results-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .result-tag {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--green);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .big-score {
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .score-msg {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 1.75rem;
+  }
+
+  .res-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .res-stat {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+  }
+
+  .res-stat .val { font-size: 22px; font-weight: 600; }
+  .res-stat .lbl { font-size: 11px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.05em; }
+  .res-stat.c { color: var(--green-dark); }
+  .res-stat.w { color: var(--red-text); }
+
+  .res-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .reset-link {
+    font-size: 12px;
+    color: var(--text-hint);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    margin-top: 0.5rem;
+  }
+
+  .reset-link:hover { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <span class="logo">APES Review</span>
+    <div class="global-stats">
+      <span id="g-answered">0</span> answered &nbsp;·&nbsp; <span id="g-pct">—</span> accuracy
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div id="home" class="screen active">
+    <div class="home-header">
+      <h1>Final exam review challenge</h1>
+      <p>Pick a category and test your knowledge. Each question includes an explanation so you actually learn the material.</p>
+    </div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="home-bottom">
+      <div class="overall-card">
+        <div class="overall-stat"><div class="val" id="hs-total">0</div><div class="lbl">answered</div></div>
+        <div class="overall-stat"><div class="val" id="hs-pct">—</div><div class="lbl">accuracy</div></div>
+      </div>
+      <button class="reset-link" onclick="resetAll()">reset progress</button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" class="screen">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">&#8592; categories</button>
+      <span class="q-counter" id="q-counter">1 / 6</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="streak-row" id="streak-row"></div>
+    <div class="q-card">
+      <span class="category-tag" id="q-cat-tag"></span>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+      <div id="explanation" style="display:none;"></div>
+    </div>
+    <div class="quiz-footer">
+      <span class="live-score" id="live-score"></span>
+      <button class="btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="screen">
+    <div class="results-card">
+      <span class="result-tag">Quiz complete</span>
+      <div class="big-score" id="res-pct"></div>
+      <div class="score-msg" id="res-msg"></div>
+      <div class="res-stats">
+        <div class="res-stat c"><div class="val" id="res-c"></div><div class="lbl">correct</div></div>
+        <div class="res-stat w"><div class="val" id="res-w"></div><div class="lbl">wrong</div></div>
+        <div class="res-stat"><div class="val" id="res-streak"></div><div class="lbl">best streak</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="btn-primary" onclick="retryQuiz()">Try again</button>
+        <button class="btn-secondary" onclick="goHome()">All categories</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const categories = [
+  { id: 'earth',      name: 'Earth systems',    icon: '🌍' },
+  { id: 'ecology',    name: 'Ecology',           icon: '🌿' },
+  { id: 'population', name: 'Population',        icon: '👥' },
+  { id: 'land',       name: 'Land & water use',  icon: '💧' },
+  { id: 'energy',     name: 'Energy resources',  icon: '⚡' },
+  { id: 'pollution',  name: 'Pollution',         icon: '🌫️' },
+  { id: 'climate',    name: 'Climate change',    icon: '🌡️' },
+  { id: 'policy',     name: 'Policy & laws',     icon: '⚖️' },
+];
+
+const allQ = {
+  earth: [
+    { q: "Which layer of the atmosphere contains the ozone layer?", choices: ["Troposphere","Stratosphere","Mesosphere","Thermosphere"], ans: 1, exp: "The ozone layer sits in the stratosphere, roughly 15–35 km above Earth's surface, where it absorbs harmful UV-B and UV-C radiation." },
+    { q: "What drives the Coriolis effect?", choices: ["Ocean currents","Earth's rotation","Solar radiation","Gravity"], ans: 1, exp: "Earth's rotation deflects moving air and water to the right in the Northern Hemisphere and to the left in the Southern Hemisphere — this is the Coriolis effect." },
+    { q: "Which biogeochemical cycle has no significant atmospheric reservoir?", choices: ["Carbon cycle","Nitrogen cycle","Phosphorus cycle","Sulfur cycle"], ans: 2, exp: "Phosphorus cycles mainly through rocks, soil, water, and organisms. Unlike carbon or nitrogen, it has no major gas phase, making it the slowest of the major nutrient cycles." },
+    { q: "Rain shadow deserts form on which side of a mountain range?", choices: ["Windward side","Leeward side","Summit","Both sides equally"], ans: 1, exp: "As moist air rises over a mountain it cools and drops precipitation on the windward side. Dry air descends on the leeward (downwind) side, creating a rain shadow desert." },
+    { q: "What is the primary driver of deep ocean circulation (thermohaline circulation)?", choices: ["Wind patterns","Temperature and salinity differences","Tidal forces","Magnetic fields"], ans: 1, exp: "Thermohaline circulation is driven by differences in water density caused by temperature (thermo) and salinity (haline). Dense, cold, salty water sinks and drives the 'global conveyor belt.'" },
+    { q: "Which greenhouse gas has the highest global warming potential per molecule over 100 years?", choices: ["CO₂","Methane (CH₄)","Nitrous oxide (N₂O)","SF₆ (sulfur hexafluoride)"], ans: 3, exp: "SF₆ has a GWP of about 23,900 — far higher than CO₂ (1), CH₄ (~28), or N₂O (~273). However CO₂ is still the biggest driver of climate change due to its sheer volume." },
+  ],
+  ecology: [
+    { q: "An organism that obtains energy by consuming both plants and animals is called a:", choices: ["Autotroph","Herbivore","Carnivore","Omnivore"], ans: 3, exp: "Omnivores eat both producers (plants) and consumers (animals). Humans are classic omnivores. Bears, pigs, and raccoons are other common examples." },
+    { q: "Which type of species interaction benefits one species and has no effect on the other?", choices: ["Mutualism","Commensalism","Parasitism","Competition"], ans: 1, exp: "In commensalism (+/0), one species benefits while the other is neither helped nor harmed. Barnacles on a whale is a classic example." },
+    { q: "The total dry weight of all organic matter in an ecosystem is called:", choices: ["Gross primary productivity","Biomass","Net primary productivity","Carrying capacity"], ans: 1, exp: "Biomass is the total mass of living (or recently living) organisms in an area, usually measured as dry weight to exclude water. It represents stored energy in an ecosystem." },
+    { q: "Which biome has the highest net primary productivity?", choices: ["Tropical rainforest","Temperate grassland","Open ocean","Arctic tundra"], ans: 0, exp: "Tropical rainforests receive intense year-round sunlight and rainfall, supporting the highest NPP of any terrestrial biome. Algal beds and coral reefs have the highest aquatic NPP." },
+    { q: "A keystone species is best defined as:", choices: ["The most abundant species in an ecosystem","A species with a disproportionately large effect relative to its abundance","Any apex predator","A species that only lives in one habitat"], ans: 1, exp: "Keystone species exert outsized ecological effects. Sea otters controlling sea urchin populations — which protects kelp forests — is the classic textbook example." },
+    { q: "What happens to energy as it moves up trophic levels?", choices: ["It increases by 10% each level","Approximately 90% is lost as heat at each level","It stays constant","It doubles at each level"], ans: 1, exp: "The 10% rule: only about 10% of energy stored at one trophic level is transferred to the next. The other ~90% is lost as heat through cellular respiration, movement, and waste." },
+  ],
+  population: [
+    { q: "The maximum population size an environment can sustain indefinitely is called:", choices: ["Biotic potential","Carrying capacity","Population density","Growth rate"], ans: 1, exp: "Carrying capacity (K) is the maximum population size that can be supported by available resources over the long term. When a population exceeds K, resources decline and population falls back." },
+    { q: "A country with a high birth rate, high death rate, and low population growth is in which stage of the demographic transition?", choices: ["Stage 1","Stage 2","Stage 3","Stage 4"], ans: 0, exp: "Stage 1 (preindustrial) is characterized by high birth rates AND high death rates, resulting in slow or stable population growth. Life expectancy is low and infant mortality is high." },
+    { q: "Total fertility rate (TFR) needed to maintain a stable population (replacement level) is approximately:", choices: ["1.0","2.1","3.5","4.0"], ans: 1, exp: "A TFR of 2.1 replaces each couple with two children plus a fraction to account for childhood mortality. Countries below 2.1 will eventually see population decline." },
+    { q: "A population age structure diagram that is widest at the base indicates:", choices: ["A declining population","A stable population","A rapidly growing population","An aging population"], ans: 2, exp: "A wide base means many young people, which predicts rapid future growth as those children mature and reproduce. This shape is typical of many developing nations." },
+    { q: "Which factor is NOT a density-dependent limiting factor?", choices: ["Disease","Predation","Drought","Competition for food"], ans: 2, exp: "Drought is a density-independent factor — it affects the same proportion of a population regardless of its size. Density-dependent factors like disease and predation intensify as population density increases." },
+  ],
+  land: [
+    { q: "The U.S. law that protects threatened and endangered species and their habitats is:", choices: ["Clean Air Act","National Environmental Policy Act (NEPA)","Endangered Species Act (ESA)","Clean Water Act"], ans: 2, exp: "The ESA (1973) requires federal agencies to protect species listed as threatened or endangered and to designate and protect their critical habitat. It is administered by the US Fish & Wildlife Service." },
+    { q: "Contour plowing is a farming technique that helps prevent:", choices: ["Salinization","Soil erosion","Desertification","Waterlogging"], ans: 1, exp: "Plowing along contour lines (across slopes rather than up and down them) slows water runoff and dramatically reduces soil erosion on hilly farmland." },
+    { q: "Eutrophication of aquatic systems is primarily caused by excess:", choices: ["Sediment","Nitrogen and phosphorus","CO₂","Heavy metals"], ans: 1, exp: "Excess N and P (often from fertilizer runoff) cause explosive algal growth. When algae die, decomposition by bacteria consumes oxygen, creating hypoxic 'dead zones' that kill fish." },
+    { q: "Which irrigation method is most water-efficient?", choices: ["Flood irrigation","Furrow irrigation","Drip (trickle) irrigation","Center-pivot sprinkler"], ans: 2, exp: "Drip irrigation delivers water directly to plant roots through small emitters, minimizing evaporation and runoff. It can use up to 50% less water than conventional methods." },
+    { q: "Clear-cutting a forest most directly leads to:", choices: ["Increased biodiversity","Decreased soil erosion","Habitat fragmentation and loss","Higher water table"], ans: 2, exp: "Clear-cutting removes all trees, destroying habitat structure and fragmenting ecosystems. It also increases erosion, disrupts the water cycle, and releases stored carbon." },
+  ],
+  energy: [
+    { q: "Which energy source produces the most CO₂ per unit of electricity generated?", choices: ["Natural gas","Nuclear","Coal","Solar"], ans: 2, exp: "Coal is the most carbon-intensive fossil fuel, producing roughly 820g CO₂/kWh. Natural gas produces about half that. Nuclear and renewables produce near-zero operational emissions." },
+    { q: "EROI (Energy Return on Investment) measures:", choices: ["The cost of building a power plant","How much energy it takes to produce energy","The efficiency of an electrical motor","Carbon emissions per kilowatt-hour"], ans: 1, exp: "EROI = energy out ÷ energy in. A higher EROI means more net energy gain. Conventional oil once had EROI ~100:1; tar sands are closer to 4:1, making them much less efficient." },
+    { q: "The 'negawatt' concept in energy conservation refers to:", choices: ["Nuclear energy output","Energy saved through efficiency and conservation","Negative electricity pricing","Solar power at night"], ans: 1, exp: "A negawatt is a unit of power saved through energy efficiency or conservation — essentially treating saved energy as a virtual power source, which is often cheaper than building new capacity." },
+    { q: "Which renewable energy source depends on temperature differences between Earth's interior and surface?", choices: ["Hydropower","Wind energy","Geothermal energy","Solar thermal"], ans: 2, exp: "Geothermal energy taps heat from Earth's interior. It's most accessible near tectonic boundaries (Iceland, The Geysers in California). It provides reliable baseload power unlike intermittent solar/wind." },
+    { q: "Photovoltaic (PV) cells convert:", choices: ["Heat into electricity","Sunlight directly into electricity","Water into hydrogen","Wind into electricity"], ans: 1, exp: "PV cells use the photoelectric effect — photons from sunlight knock electrons loose in semiconductor materials (typically silicon), generating direct current (DC) electricity." },
+  ],
+  pollution: [
+    { q: "Which air pollutants are directly responsible for acid deposition?", choices: ["CO₂ and methane","SO₂ and NOₓ","Ozone and particulates","Lead and mercury"], ans: 1, exp: "SO₂ (from coal burning) and NOₓ (from combustion) react with atmospheric water to form sulfuric and nitric acids, which fall as acid rain, snow, or dry deposition." },
+    { q: "Biological magnification (biomagnification) occurs when:", choices: ["Toxins break down as they move up the food chain","Toxin concentrations increase at higher trophic levels","All organisms absorb equal amounts of pollutants","Toxins are removed by decomposers"], ans: 1, exp: "Persistent toxins like DDT and PCBs accumulate in fatty tissues (bioaccumulation) and become increasingly concentrated at higher trophic levels. Top predators get the highest doses." },
+    { q: "The primary source of mercury contamination in fish is:", choices: ["Industrial wastewater directly into rivers","Atmospheric deposition from coal combustion converted by bacteria","Natural erosion of mercury-containing rocks","Agricultural runoff"], ans: 1, exp: "Coal plants emit mercury vapor, which settles into water bodies. Bacteria convert it to methylmercury, which bioaccumulates up the food chain, concentrating in large fish like tuna and swordfish." },
+    { q: "Which type of sewage treatment removes dissolved chemicals and nutrients?", choices: ["Primary treatment","Secondary treatment","Tertiary treatment","Chlorination"], ans: 2, exp: "Tertiary (advanced) treatment uses chemical processes, filtration, and sometimes constructed wetlands to remove dissolved N, P, and other chemicals that secondary biological treatment misses." },
+    { q: "Point source pollution differs from nonpoint source pollution in that:", choices: ["Point source is harder to regulate","Point source comes from a single identifiable location","Nonpoint source causes more damage","Nonpoint source is easier to treat"], ans: 1, exp: "Point source pollution comes from a single, identifiable discharge point (e.g., a factory pipe). Nonpoint source (e.g., agricultural runoff) comes from diffuse areas and is much harder to regulate and treat." },
+  ],
+  climate: [
+    { q: "The greenhouse effect is caused by atmospheric gases that:", choices: ["Reflect sunlight back to space","Absorb outgoing infrared radiation and re-emit it","Block UV radiation","Increase Earth's albedo"], ans: 1, exp: "Greenhouse gases (CO₂, CH₄, H₂O, N₂O) are transparent to incoming shortwave solar radiation but absorb outgoing longwave (infrared) radiation, warming the lower atmosphere." },
+    { q: "Which feedback loop amplifies warming when Arctic sea ice melts?", choices: ["Increased albedo feedback","Ice-albedo positive feedback","Permafrost carbon negative feedback","Increased evaporation cooling"], ans: 1, exp: "Ice reflects ~80% of sunlight (high albedo). When it melts, darker ocean absorbs ~94% of sunlight instead. This ice-albedo positive feedback accelerates warming — a key Arctic amplification mechanism." },
+    { q: "Ocean acidification is caused by oceans absorbing:", choices: ["SO₂","CO₂","Methane","Nitrogen oxides"], ans: 1, exp: "Oceans absorb ~25-30% of atmospheric CO₂. This dissolves to form carbonic acid, lowering seawater pH. Since industrialization, ocean pH has dropped from ~8.2 to ~8.1 — a 26% increase in acidity." },
+    { q: "The Kyoto Protocol and Paris Agreement are both examples of:", choices: ["National environmental laws","International climate agreements","Regional pollution regulations","Trade agreements"], ans: 1, exp: "Both are international treaties aimed at reducing greenhouse gas emissions. The Paris Agreement (2015) set a goal of limiting warming to 1.5–2°C above pre-industrial levels." },
+    { q: "Which sector is the largest source of global greenhouse gas emissions?", choices: ["Transportation","Agriculture","Energy (electricity and heat production)","Industry"], ans: 2, exp: "Energy production (electricity and heat) accounts for roughly 25% of global GHG emissions, making it the single largest sector. Transportation and industry each account for roughly 14-21%." },
+  ],
+  policy: [
+    { q: "NEPA (National Environmental Policy Act) requires federal agencies to:", choices: ["Ban all environmentally harmful projects","Complete an Environmental Impact Statement for major federal actions","Pay a carbon tax","Restore all degraded ecosystems"], ans: 1, exp: "NEPA (1969) requires federal agencies to assess the environmental effects of their proposed actions through Environmental Assessments (EA) or Environmental Impact Statements (EIS) before proceeding." },
+    { q: "The 'polluter pays' principle states that:", choices: ["Governments should pay for environmental cleanup","Those who produce pollution should bear the cost of managing it","Consumers pay taxes on polluting products","Polluters receive subsidies for cleanup"], ans: 1, exp: "The polluter pays principle (PPP) is a cornerstone of environmental law — it holds that those who cause environmental damage should bear the costs of mitigation, cleanup, and prevention." },
+    { q: "CITES is an international agreement that:", choices: ["Limits carbon emissions from shipping","Regulates international trade in endangered species","Protects ocean fisheries","Bans chemical weapons"], ans: 1, exp: "CITES (Convention on International Trade in Endangered Species) controls or bans international trade in species threatened by commerce. It currently covers 38,000+ plant and animal species." },
+    { q: "A carbon tax is a market-based environmental policy that:", choices: ["Directly sets limits on carbon emissions","Puts a price on CO₂ emissions to incentivize reductions","Bans carbon-intensive industries","Funds renewable energy subsidies only"], ans: 1, exp: "A carbon tax prices carbon emissions directly, letting markets decide how to reduce them. It differs from cap-and-trade (which sets a hard limit) by creating a cost incentive without mandating a specific reduction." },
+  ],
+};
+
+const letters = ['A','B','C','D'];
+
+let state = {
+  cat: null, questions: [], idx: 0,
+  correct: 0, wrong: 0, streak: 0, bestStreak: 0,
+  answered: false, totalAnswered: 0, totalCorrect: 0,
+};
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildGrid() {
+  const grid = document.getElementById('cat-grid');
+  categories.forEach(cat => {
+    const qs = allQ[cat.id] || [];
+    const btn = document.createElement('button');
+    btn.className = 'cat-card';
+    btn.innerHTML = `<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span><span class="cat-count">${qs.length} questions</span>`;
+    btn.onclick = () => startQuiz(cat.id);
+    grid.appendChild(btn);
+  });
+}
+
+function updateHomeStats() {
+  const t = state.totalAnswered;
+  const pct = t > 0 ? Math.round(state.totalCorrect / t * 100) + '%' : '—';
+  document.getElementById('hs-total').textContent = t;
+  document.getElementById('hs-pct').textContent = pct;
+  document.getElementById('g-answered').textContent = t;
+  document.getElementById('g-pct').textContent = pct;
+}
+
+function startQuiz(catId) {
+  state.cat = catId;
+  state.questions = shuffle(allQ[catId]);
+  state.idx = 0; state.correct = 0; state.wrong = 0;
+  state.streak = 0; state.bestStreak = 0; state.answered = false;
+  show('quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const q = state.questions[state.idx];
+  const total = state.questions.length;
+  const catName = categories.find(c => c.id === state.cat)?.name || '';
+  document.getElementById('q-counter').textContent = `${state.idx + 1} / ${total}`;
+  document.getElementById('prog-fill').style.width = `${(state.idx / total) * 100}%`;
+  document.getElementById('q-cat-tag').textContent = catName;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('explanation').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('live-score').textContent = `${state.correct} correct · ${state.wrong} wrong`;
+
+  const sr = document.getElementById('streak-row');
+  sr.innerHTML = state.streak >= 2 ? `<span class="streak-pill">🔥 ${state.streak} streak!</span>` : '';
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span>${c}`;
+    btn.onclick = () => answer(i, btn);
+    choicesEl.appendChild(btn);
+  });
+  state.answered = false;
+}
+
+function answer(idx, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.idx];
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  const ok = idx === q.ans;
+  if (ok) {
+    btn.classList.add('correct');
+    state.correct++; state.streak++; state.totalCorrect++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice-btn')[q.ans].classList.add('correct');
+    state.wrong++; state.streak = 0;
+  }
+  state.totalAnswered++;
+  const exp = document.getElementById('explanation');
+  exp.className = ok ? 'explanation' : 'explanation wrong';
+  exp.textContent = q.exp;
+  exp.style.display = 'block';
+  document.getElementById('live-score').textContent = `${state.correct} correct · ${state.wrong} wrong`;
+  const sr = document.getElementById('streak-row');
+  sr.innerHTML = state.streak >= 2 ? `<span class="streak-pill">🔥 ${state.streak} streak!</span>` : '';
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'inline-flex';
+  nb.textContent = state.idx + 1 < state.questions.length ? 'Next →' : 'See results →';
+  updateHomeStats();
+}
+
+function nextQuestion() {
+  state.idx++;
+  if (state.idx >= state.questions.length) showResults();
+  else renderQ();
+}
+
+function showResults() {
+  const total = state.questions.length;
+  const pct = Math.round(state.correct / total * 100);
+  document.getElementById('res-pct').textContent = pct + '%';
+  const msgs = ['Keep studying!','Getting there!','Solid work!','Great job!','Perfect score!'];
+  document.getElementById('res-msg').textContent = pct < 50 ? msgs[0] : pct < 65 ? msgs[1] : pct < 80 ? msgs[2] : pct < 100 ? msgs[3] : msgs[4];
+  document.getElementById('res-c').textContent = state.correct;
+  document.getElementById('res-w').textContent = state.wrong;
+  document.getElementById('res-streak').textContent = state.bestStreak;
+  show('results');
+}
+
+function retryQuiz() { startQuiz(state.cat); }
+function goHome() { updateHomeStats(); show('home'); }
+function resetAll() { state.totalAnswered = 0; state.totalCorrect = 0; updateHomeStats(); }
+
+buildGrid();
+updateHomeStats();
+</script>
+</body>
+</html>
